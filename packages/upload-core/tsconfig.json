@@ -1,0 +1,38 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "outDir": "types",
+    "noImplicitAny": true,
+    "strictNullChecks": true,
+    "strictFunctionTypes": true,
+    "strictPropertyInitialization": true,
+    "noImplicitThis": true,
+    "alwaysStrict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": false,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "module": "esnext",
+    "target": "esnext",
+    "jsx": "react-jsx",
+    "moduleResolution": "node",
+    "allowSyntheticDefaultImports": true,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "esModuleInterop": true,
+    "declarationDir": "./types",
+    "sourceMap": true,
+    "skipDefaultLibCheck": true,
+    "skipLibCheck": true,
+    "noUncheckedIndexedAccess": true,
+    "forceConsistentCasingInFileNames": true
+  },
+  "types": [],
+  "include": [
+    "./src/**/*",
+    "./index.ts",
+    "../../react-app-env.d.ts",
+    "../utils/src/global.d.ts"
+  ],
+  "exclude": ["**/node_modules/**/*", "**/*.d.ts", "./**/*.js", "./**/*.cjs"]
+}

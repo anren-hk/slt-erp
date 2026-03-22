@@ -1,0 +1,65 @@
+.indexPage {
+  height: 100%;
+  margin: 8px;
+  .card {
+    padding: 12px;
+    background: #fff;
+  }
+  :global {
+    .ant-typography {
+      margin-bottom: 0 !important ;
+    }
+  }
+}
+@media screen and (min-height: 1052px) {
+  .indexPage {
+    :global {
+      .CommonFunctions {
+        height: 15%;
+        .commonFunctionsWrap {
+          height: calc(100% - 24px) !important;
+          // margin-top: 0 !important;
+        }
+      }
+      .TodayRealTimeData {
+        height: 32.5%;
+        .bigCardWrap {
+          height: 100% !important;
+        }
+        .daibanWrap {
+          height: 70% !important;
+          .infoWrap {
+            margin: 0 !important;
+          }
+        }
+        .TodayRealTimeDataWrap {
+          height: 100% !important;
+          min-height: none;
+          .cardWrap {
+            height: 100% !important;
+            padding-bottom: 0 !important;
+            .OrderModuleWrap {
+              height: calc(100% - 22px) !important;
+              display: flex;
+              align-items: center;
+              margin-top: 0 !important;
+            }
+          }
+        }
+      }
+
+      .MoreContent {
+        height: 21.5%;
+      }
+      // .demandFeedbackWrap {
+      //   height: 40%;
+      // }
+      // .noticeWrap {
+      //   height: 25%;
+      // }
+      // .kefuWrap {
+      //   height: 35%;
+      // }
+    }
+  }
+}

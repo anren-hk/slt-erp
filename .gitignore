@@ -1,0 +1,63 @@
+# dependencies
+node_modules/
+# pnpm-lock.yaml
+
+# mock
+/mocks
+
+# testing
+/coverage
+
+# log
+.pnpm-debug.log
+
+# umi
+.umi/
+.umi-production/
+.dumi/tmp
+.dumi/tmp-test
+.dumi/tmp-production
+
+# build
+dist/
+build/
+
+# turborepo
+.turbo/
+
+# MacOS
+.DS_Store
+
+# custom
+.history
+.idea/
+**/.eslintcache
+algorithm
+copilot-instructions.md
+.cursor/
+.lingma/
+.qoder/
+.antigravity
+
+# weapp
+deploy_versions/
+.temp/
+.rn_temp/
+.swc/
+apps/**/project.private.config.json
+storybook-static
+build-storybook.log
+
+# local config
+apps/**/config.local.ts
+apps/**/.env.local
+.storybook/tailwindOutput.css
+exportApiResult.txt
+
+coverage
+
+**/*.config.local.ts.*
+**/*.config.remote.ts
+**/*.config.api.json
+.nyc_output
+apps/website/next-env.d.ts

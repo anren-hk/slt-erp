@@ -1,0 +1,30 @@
+export const Permission = {
+  /**审核 */
+  Approve: '753',
+  /**反审核 */
+  ReverseApprove: '756',
+  /***转异常 */
+  ConvertToExceptionOrder: '761',
+  /**取消异常 */
+  CancelException: '762',
+  /**取消订单 */
+  CancelOrder: '776',
+  /**反取消订单 */
+  ReverseCancelOrder: '777',
+  /***删除商品 */
+  DeleteGoods: '2067',
+  /***终止发货 */
+  RevokeShipped: '2068',
+  /***取消终止 */
+  CancelRevokeShipped: '2069',
+  /***换商品 */
+  ChangeGoods: '2070',
+  /**添加商品 */
+  AddGoods: '2071',
+  /**添加赠品 */
+  AddGift: '2072',
+  /**编辑 */
+  Edit: '2073',
+  /**重新发货  */
+  Reshipment: '2246',
+};

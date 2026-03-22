@@ -1,0 +1,12 @@
+{
+  "name": "backend",
+  "description": "运营项目",
+  "private": true,
+  "scripts": {
+    "dev": "vite --host",
+    "deploy": "pnpm yunti deploy",
+    "deploy:env": "pnpm yunti deploy:env",
+    "build": "cross-env NODE_OPTIONS='--max-old-space-size=8192' vite build",
+    "preview": "vite preview --open"
+  }
+}

@@ -1,0 +1,71 @@
+*,
+ol,
+ul,
+dl {
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+}
+
+.tabs-full-height {
+  &.ant-tabs {
+    height: 100%;
+
+    .ant-tabs-content-holder {
+      .ant-tabs-content {
+        height: 100%;
+
+        .ant-tabs-tabpane {
+          height: 100%;
+        }
+      }
+    }
+  }
+}
+
+// label必填样式
+.label-required::before {
+  display: inline-block;
+  font-size: 12px;
+  font-family: SimSun, sans-serif;
+  color: #ff4d4f;
+  margin-inline-end: 4px;
+  line-height: 1;
+  content: '*';
+}
+
+// 滚动条设置
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+  background-color: white;
+}
+
+::-webkit-scrollbar-track {
+  // border-left: 1px solid #d8d8d8;
+  border: none;
+  background-color: white;
+}
+
+::-webkit-scrollbar-thumb {
+  border-radius: 10px;
+  background-color: rgb(217, 217, 217);
+}
+
+/***
+* 该css用于解决ant notification的动画问题
+* see: https://github.com/ant-design/ant-design/issues/48608
+* TODO: 暂时如此解决
+*
+*/
+.ant-notification-stack>.ant-notification-notice-wrapper {
+  transition:
+    transform 0.3s,
+    backdrop-filter 0s !important;
+}

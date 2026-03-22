@@ -1,0 +1,24 @@
+{
+  "name": "@slt/antd-tailwind-presets",
+  "version": "1.0.8",
+  "description": "云梯前端项目共用Ant Design v5 Tailwind Presets预设样式",
+  "main": "tailwind.config.js",
+  "keywords": [
+    "react",
+    "css",
+    "tailwind",
+    "tailwind presets",
+    "antd",
+    "ant design"
+  ],
+  "author": "",
+  "license": "ISC",
+  "publishConfig": {
+    "registry": "https://npm.bookln.cn"
+  },
+  "dependencies": {
+    "@ctrl/tinycolor": "3.5.0",
+    "@tailwindcss/line-clamp": "0.4.2"
+  },
+  "gitHead": "4aee059a87a5dcb583765e0fb5595201eb4a9a2e"
+}

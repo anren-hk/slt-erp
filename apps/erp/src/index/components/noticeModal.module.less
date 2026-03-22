@@ -1,0 +1,39 @@
+.noticeModalContainer {
+  :global {
+    .ant-tabs {
+      height: 100%;
+    }
+    .ant-tabs-content-holder {
+      border-left: 1px solid #f0f0f0;
+    }
+    .tabWrap {
+      border-right: 1px solid red;
+    }
+    .ant-modal-content {
+      padding: 12px 24px !important;
+    }
+    .ant-modal-body {
+      padding-top: 8px;
+    }
+    .ant-tabs-tab {
+      padding: 8px 24px 8px 0 !important;
+    }
+    .breadcrumbNoticeTitle {
+      cursor: pointer;
+    }
+    .ant-divider-horizontal {
+      margin: 15px 0;
+    }
+    .notice-modal-content {
+      height: 580px;
+      overflow-y: scroll;
+      /* 针对 WebKit 浏览器（Chrome 和 Safari） */
+      &::-webkit-scrollbar {
+        display: none;
+      }
+      -ms-overflow-style: none; /* IE and Edge */
+      /* 针对 Firefox */
+      scrollbar-width: none;
+    }
+  }
+}

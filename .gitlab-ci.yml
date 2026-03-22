@@ -1,0 +1,262 @@
+stages:
+  - before_merge
+  - build
+  - test
+  - uat
+  - notify
+
+before_merge:
+  variables:
+    GIT_DEPTH: 1
+  script:
+    - echo "before merge, 仅在创建merge request，且合并之前执行"
+    - pnpm i
+    - pnpm exec tsx ./scripts/lint/lint.ts $CI_MERGE_REQUEST_IID
+  rules:
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+  tags:
+    - fe
+
+# 构建阶段
+build:
+  stage: build
+  interruptible: true
+  script:
+    - pnpm i
+    # - pnpm eslint:head
+    - pnpm run build
+    # 保存构建产物
+    - mkdir -p build_output
+    - cp -r apps/backend/dist build_output/backend
+    - cp -r apps/erp/dist build_output/erp
+  artifacts:
+    untracked: false
+    when: on_success
+    expire_in: '1 day'
+    paths:
+      - build_output/
+  rules:
+    - if: '$CI_COMMIT_BRANCH =~ /^hotfix\/v\d+(\.\d+)*$/' # hotfix 分支
+      when: on_success
+    - if: '$CI_COMMIT_BRANCH =~ /^v[1-9](\.\d+)*$/' # v* 分支
+      when: on_success
+    - when: never
+  tags:
+    - fe
+
+# 测试环境部署
+test:
+  stage: test
+  script:
+    - echo "当前分支为：${CI_COMMIT_BRANCH}"
+    - ls -l build_output/
+    # 部署到测试环境
+    - ssh root@172.16.4.133 "rm -rf /data/fe/backend/*" && scp -r build_output/backend/* root@172.16.4.133:/data/fe/backend/
+    - ssh root@172.16.4.133 "rm -rf /data/fe/erp/*" && scp -r build_output/erp/* root@172.16.4.133:/data/fe/erp/
+    - echo "测试环境部署完成"
+  tags:
+    - fe
+  needs:
+    - build
+  rules:
+    - if: '$CI_COMMIT_BRANCH =~ /^v[1-9](\.\d+)*$/'
+      when: on_success
+    - when: never
+
+# UAT环境部署
+uat:
+  stage: uat
+  allow_failure: true
+  script:
+    # 从分支名称提取版本号
+    - |
+      if [ ! -d build_output ] || [ -z "$(ls -A build_output)" ]; then
+        echo "没有找到构建产物. 跳过uat环节."
+        exit 1
+      fi
+    - |
+      if [[ $CI_COMMIT_BRANCH =~ ^hotfix/v(.+)*$ ]]; then
+        VERSION="${BASH_REMATCH[1]}"
+      elif [[ $CI_COMMIT_BRANCH =~ ^v(.+)$ ]]; then
+        VERSION="${BASH_REMATCH[1]}"
+      else
+        VERSION="latest"
+      fi
+      echo "Version extracted: $VERSION"
+    - scp -r build_output/backend/* /data/fe/prod/backend
+    - scp -r build_output/erp/* /data/fe/prod/erp
+    - cd /data/fe/prod
+    - ls -al
+    # 删除一个月前的文件
+    - find /data/fe/prod/erp -mtime +30 -type f -exec rm -rf {} \;
+    - find /data/fe/prod/backend -mtime +30 -type f -exec rm -rf {} \;
+    - docker build -t slt-registry.cn-shanghai.cr.aliyuncs.com/slt/weberp:${VERSION} -f erp.Dockerfile .
+    - docker build -t slt-registry.cn-shanghai.cr.aliyuncs.com/slt/webbackend:${VERSION} -f backend.Dockerfile .
+    - docker image prune -f
+    - docker push slt-registry.cn-shanghai.cr.aliyuncs.com/slt/weberp:${VERSION}
+    - docker push slt-registry.cn-shanghai.cr.aliyuncs.com/slt/webbackend:${VERSION}
+  tags:
+    - prod
+  needs:
+    - build
+  rules:
+    - if: '$CI_COMMIT_BRANCH =~ /^hotfix\/v\d+(\.\d+)*$/'
+      when: on_success
+    - if: '$CI_COMMIT_BRANCH =~ /^v[1-9](\.\d+)*$/'
+      when: manual
+    - when: never
+
+# 测试环境部署成功通知
+notify-test:
+  stage: notify
+  tags:
+    - fe
+  script:
+    - >
+      echo '{
+        "msg_type": "interactive",
+        "card": {
+          "header": {
+            "title": {
+              "tag": "plain_text",
+              "content": "前端测试环境部署通知"
+            },
+            "template": "green"
+          },
+          "elements": [
+            {
+              "tag": "div",
+              "text": {
+                "tag": "lark_md",
+                "content": "✅ **测试环境部署成功**\n\n**分支：**'$CI_COMMIT_REF_NAME'\n\n**提交信息：**'$CI_COMMIT_MESSAGE'\n\n**发布人：**'$GITLAB_USER_NAME'"
+              }
+            },
+            {
+              "tag": "action",
+              "actions": [
+                {
+                  "tag": "button",
+                  "text": {
+                    "tag": "plain_text",
+                    "content": "🔍 查看详情"
+                  },
+                  "url": "'$CI_PIPELINE_URL'",
+                  "type": "default"
+                }
+              ]
+            }
+          ]
+        }
+      }' | curl -X POST -H "Content-Type: application/json" -d @- "https://open.feishu.cn/open-apis/bot/v2/hook/c6a44d08-a7bd-4570-80fa-29ca1e83f3b8"
+  needs:
+    - test
+  rules:
+    - if: '$CI_COMMIT_BRANCH =~ /^v[1-9](\.\d+)*$/'
+      when: on_success
+    - when: never
+
+# UAT环境镜像构建通知
+notify-uat:
+  stage: notify
+  tags:
+    - prod
+  script:
+    # 通知消息发到erp服务构建群并通知测试-云龙
+    - >
+      echo '{
+        "msg_type": "interactive",
+        "card": {
+          "header": {
+            "title": {
+              "tag": "plain_text",
+              "content": "前端UAT环境镜像构建通知"
+            },
+            "template": "green"
+          },
+          "elements": [
+            {
+              "tag": "div",
+              "text": {
+                "tag": "lark_md",
+                "content": "✅ **UAT环境镜像构建成功**\n\n**分支：**'$CI_COMMIT_REF_NAME'\n\n**提交信息：**'$CI_COMMIT_MESSAGE'\n\n**操作人：**'$GITLAB_USER_NAME'"
+              }
+            },
+            {
+              "tag": "action",
+              "actions": [
+                {
+                  "tag": "button",
+                  "text": {
+                    "tag": "plain_text",
+                    "content": "🔍 查看详情"
+                  },
+                  "url": "'$CI_PIPELINE_URL'",
+                  "type": "default"
+                }
+              ]
+            },
+            {
+              "tag": "div",
+              "text": {
+                "tag": "lark_md",
+                "content": "<at id=7410969625556959235></at>"
+              }
+            }
+          ]
+        }
+      }' | curl -X POST -H "Content-Type: application/json" -d @- "https://open.feishu.cn/open-apis/bot/v2/hook/358dde20-2d3a-4fe4-9bee-d4a18c6b7f65"
+  needs:
+    - uat
+  rules:
+    - if: '$CI_COMMIT_BRANCH =~ /^hotfix\/v\d+(\.\d+)*$/'
+      when: on_success
+    - if: '$CI_COMMIT_BRANCH =~ /^v[1-9](\.\d+)*$/'
+      when: on_success
+    - when: never
+
+# 失败通知
+notify-failure:
+  stage: notify
+  tags:
+    - fe
+  script:
+    - >
+      echo '{
+        "msg_type": "interactive",
+        "card": {
+          "header": {
+            "title": {
+              "tag": "plain_text",
+              "content": "前端流水线失败通知"
+            },
+            "template": "red"
+          },
+          "elements": [
+            {
+              "tag": "div",
+              "text": {
+                "tag": "lark_md",
+                "content": "❌ **流水线失败**\n\n**分支：**'$CI_COMMIT_REF_NAME'\n\n**提交信息：**'$CI_COMMIT_MESSAGE'\n\n**发布人：**'$GITLAB_USER_NAME'"
+              }
+            },
+            {
+              "tag": "action",
+              "actions": [
+                {
+                  "tag": "button",
+                  "text": {
+                    "tag": "plain_text",
+                    "content": "🔍 查看详情"
+                  },
+                  "url": "'$CI_PIPELINE_URL'",
+                  "type": "default"
+                }
+              ]
+            }
+          ]
+        }
+      }' | curl -X POST -H "Content-Type: application/json" -d @- "https://open.feishu.cn/open-apis/bot/v2/hook/c6a44d08-a7bd-4570-80fa-29ca1e83f3b8"
+  rules:
+    - if: '$CI_COMMIT_BRANCH =~ /^v[1-9](\.\d+)*$/ || $CI_COMMIT_BRANCH =~ /^hotfix\/v\d+(\.\d+)*$/'
+      when: on_failure
+    - when: never

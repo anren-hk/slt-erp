@@ -1,0 +1,33 @@
+{
+  "name": "@slt/base-utils",
+  "version": "1.2.41",
+  "type": "module",
+  "main": "src/index.ts",
+  "module": "src/index.ts",
+  "scripts": {
+    "start": "dumi dev",
+    "docs:build": "dumi build",
+    "docs:deploy": "gh-pages -d docs-dist",
+    "utils-deploy": "echo '因为如果命名为 deploy 会导致 cli 执行失败，所以暂时改名为 utils-deploy' && npm run docs:build && npm run docs:deploy",
+    "prettier": "prettier --write \"**/*.{js,jsx,tsx,ts,less,md,json}\"",
+    "test": "umi-test --passWithNoTests",
+    "test:coverage": "umi-test --passWithNoTests --coverage"
+  },
+  "dependencies": {
+    "clean-deep": "3.4.0",
+    "crypto-js": "4.2.0",
+    "katex": "0.16.2",
+    "mathjs": "11.0.1"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^5.15.1",
+    "@testing-library/react": "^13.0.0",
+    "@types/jest": "^27.0.3",
+    "@types/node": "22.8.5",
+    "yorkie": "^2.0.0"
+  },
+  "peerDependencies": {
+    "react": "^16.8.0 || ^17.0.0 || ^18.0.0"
+  },
+  "gitHead": "4aee059a87a5dcb583765e0fb5595201eb4a9a2e"
+}

@@ -1,0 +1,20 @@
+{
+  "name": "@slt/base-ui",
+  "version": "1.0.0",
+  "description": "基础组件库",
+  "main": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "@ant-design/icons": "5.5.1",
+    "antd": "5.29.0",
+    "antd-style": "3.7.1",
+    "react-resizable": "3.0.5",
+    "use-antd-resizable-header": "3.1.0"
+  },
+  "devDependencies": {
+    "@types/react-resizable": "3.0.8"
+  }
+}

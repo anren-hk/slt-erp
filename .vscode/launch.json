@@ -1,0 +1,11 @@
+{
+  "configurations": [
+    {
+      "name": "ts调试",
+      "request": "launch",
+      "program": "${file}",
+      "type": "node",
+      "runtimeArgs": ["--nolazy", "-r", "ts-node/register"]
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+.container {
+  :global {
+    .ant-tree-treenode {
+      padding: 0 !important;
+    }
+
+    .ant-tree.ant-tree-directory .ant-tree-treenode::before {
+      bottom: 0 !important;
+    }
+
+    .ant-tree-treenode-selected::before {
+      // background-color: @colorPrimaryBg !important;
+    }
+
+    .ant-tree.ant-tree-directory
+      .ant-tree-treenode-selected
+      .ant-tree-switcher {
+      color: black;
+    }
+
+    .ant-tree.ant-tree-directory
+      .ant-tree-treenode
+      .ant-tree-node-content-wrapper.ant-tree-node-selected {
+      // color: @primary-color;
+    }
+
+    .ant-tree-switcher {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+  }
+}

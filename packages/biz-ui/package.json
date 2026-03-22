@@ -1,0 +1,14 @@
+{
+  "name": "@slt/biz-ui",
+  "version": "1.0.0",
+  "description": "业务组件库",
+  "main": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "@slt/base-ui": "workspace:*",
+    "@slt/utils": "workspace:*"
+  }
+}

@@ -1,0 +1,207 @@
+pipeline {
+    agent any
+    environment {
+        // 飞书超短群
+        YT_FEISHU_WEBHOOK = 'e957ca9a-7943-4a51-8270-bd1eba19a68a'
+        UMI_APP_VERSION = readEnvVariable('UMI_APP_VERSION')
+        UMI_APP_SENTRY_PROJECT = readEnvVariable('SENTRY_PROJECT')
+        UMI_APP_AUTH_TOKEN = readEnvVariable('SENTRY_AUTH_TOKEN')
+        UMI_APP_SENTRY_DIST = initSentryDist()
+        UMI_APP_RELEASE = generateRelase()
+        UMI_APP_SENTRY_ENV = getSentryEnv()
+        // 司图测试群
+        // YT_FEISHU_WEBHOOK = '33930214-f018-464b-9c3c-abd3e8b645e1'
+    }
+    parameters {
+        string(
+            name: 'tagname',
+            defaultValue: '',
+            description: '用于版本发布打tag，发布线上一定要填哦~，版本号规则：3.2.5.0.1前三位为主线迭代版本，第四位为产品临时版本或与后端测试一起约定发布的版本，第五位为仅前端发布版本。例如：slt/3.2.5',
+            trim: true
+        )
+        extendedChoice(
+            name: 'specificApps',
+            description: '选择特定的几个应用发布，若选择，target参数将无效',
+            defaultValue: '',
+            multiSelectDelimiter: ',',
+            quoteValue: false,
+            saveJSONParameterToFile: false,
+            // 类型枚举
+            // ref: https://javadoc.jenkins.io/plugin/extended-choice-parameter/constant-values.html
+            type: 'PT_MULTI_SELECT',
+            value:'slt-web,slt-wecom-h5,slt-wechat-h5,erp',
+            visibleItemCount: 4
+        )
+        choice(
+            name: 'username',
+            choices: ['ci-server',],
+            description: '构建执行者'
+        )
+    }
+    tools {
+        nodejs "18.14.0"
+    }
+    stages {
+        stage('init') {
+            steps {
+                script {
+                    FAILED_STAGE=env.STAGE_NAME
+                }
+                echo '当前环境 =====>:'
+                sh 'node -v'
+                // echo '安装pnpm'
+                // sh 'pnpm setup'
+                // sh 'npm i -g pnpm@8.15.4'
+                sh 'pnpm -v'
+                sh 'corepack enable pnpm'
+                echo '打印当前pipeline参数 =====>:'
+                echo "username: ${params.username}"
+                echo "tagname: ${params.tagname}"
+                echo "branch: ${GIT_LOCAL_BRANCH}"
+                echo "specificApps: ${params.specificApps}"
+            }
+        }
+        stage('install') {
+            steps {
+                script {
+                    FAILED_STAGE=env.STAGE_NAME
+                }
+                echo "安装依赖中..."
+                sh 'pnpm i'
+            }
+        }
+        stage('deploy') {
+            steps {
+                script {
+                    FAILED_STAGE=env.STAGE_NAME
+                }
+                echo "发布中..."
+                script {
+                    def appsFilter = getMultiPkgsFilter(params.specificApps)
+                    if (appsFilter) {
+                        echo "pnpm run deploy:all ${appsFilter}"
+                        sh "pnpm run deploy:all ${appsFilter}"
+                    } else {
+                        echo "手动选择空的target 或 gitlab触发"
+                        sh "pnpm run deploy"
+                    }
+                }
+            }
+        }
+    }
+    post {
+        success {
+            script {
+          	    // 发布成功处理，打上版本tag
+                // 判断是否传入了tagname变量
+                if (params.tagname) {
+                    sh "git tag ${params.tagname}"
+                    sh "git push origin ${params.tagname}"
+                    // 发版成功之后 发布钉钉群通知
+                    feiShuTalk (
+                        robot: "$YT_FEISHU_WEBHOOK",
+                        type: "INTERACTIVE",
+                        title: "🎉 书链通【${tagname}】发布成功啦！🎉",
+                        text: [
+                            "- 👍 👍 👍 👍 👍 ",
+                            "- 感谢**三五**、**崔佛**、**草木**、",
+                            "- **十八**、**点点**、**安野**",
+                            "- **西瓜**、**不语**、**彬彬**",
+                            "- **发发**、**司图**、**艾尼**的辛苦付出!",
+                            "- 写代码需要反思和重构, 生活也是一样! 下个版本码力全开，钱程似锦! 奥力给!",
+                            "- 👍 👍 👍 👍 👍 ",
+                        ]
+                    )
+                }
+            }
+        }
+        failure {
+          	// 构建失败通知
+            script {
+                msg_content="流水线执行失败"
+                if (FAILED_STAGE == "test") {
+                    msg_content="单元测试未通过"
+                } else if (FAILED_STAGE == "deploy") {
+                    msg_content="项目发布失败"
+                }else if(FAILED_STAGE =="sentryUploadSourcemaps"){
+                  msg_content="sourceMaps上传失败"
+                }else if(FAILED_STAGE =="deploySentry"){
+                  msg_content="sentry发布失败"
+                }
+                feiShuTalk (
+                    robot: "$YT_FEISHU_WEBHOOK",
+                    type: "INTERACTIVE",
+                    title: "❌ ${msg_content}",
+                    text: [
+                        "**分支**：${GIT_LOCAL_BRANCH}",
+                        "**执行人**：${params.username}",
+                    ],
+                )
+            }
+        }
+        always {
+            // 不论执行成功还是失败，都通过 Generic Webhook Trigger 触发 bair-storybook-publish
+            script {
+                if (params.branch) {
+                    sh "curl --location 'https://package-front.bookln.cn/generic-webhook-trigger/invoke?token=bair-storybook-publish' --header 'Content-Type: application/json' --data '{\"ref\": \"refs/heads/${params.branch}\"}'"
+                } else {
+                    echo "警告: branch 参数为空，无法触发 bair-storybook-publish"
+                }
+            }
+            // 不论执行成功还是失败，都通过 Generic Webhook Trigger 触发 bair-test
+            script {
+                if (params.branch) {
+                    sh "curl --location 'https://package-front.bookln.cn/generic-webhook-trigger/invoke?token=bair-test' --header 'Content-Type: application/json' --data '{\"ref\": \"refs/heads/${params.branch}\"}'"
+                } else {
+                    echo "警告: branch 参数为空，无法触发 bair-test"
+                }
+            }
+        }
+    }
+}
+
+def initSentryDist(){
+  git_short_hash = sh(script: "git rev-parse --short HEAD", returnStdout: true).trim()
+  return git_short_hash
+}
+
+def getSentryEnv(){
+  def sentryEnv = 'daily'
+  def ytDeployApps = params.YT_DEPLOY_APPS
+  def lines = ytDeployApps.split('\n')
+  def deployAppInfo = lines.find { it.contains('slt-web') }
+  if(deployAppInfo){
+    if (deployAppInfo.contains('product')) {
+          sentryEnv = 'production'
+    } else if (deployAppInfo.contains('prepub')) {
+          sentryEnv = 'prepub'
+    }
+  }
+  return sentryEnv
+}
+
+def generateRelase() {
+    sh 'cp apps/newGyl/.env .env.js'
+    project_name = readEnvVariable('SENTRY_PROJECT')
+    project_version = readEnvVariable('UMI_APP_VERSION')
+    git_short_hash = sh(script: "git rev-parse --short HEAD", returnStdout: true).trim()
+    return "${project_name}@${project_version}_${git_short_hash}"
+}
+
+def readEnvVariable(String variableName) {
+    sh 'cp apps/newGyl/.env .env.js'
+    return sh(script: "cat .env.js | grep ${variableName} | cut -d '=' -f2", returnStdout: true).trim()
+}
+
+// 根据specificPackages参数，构造多个package的--filter参数拼接
+def getMultiPkgsFilter(pkgs) {
+  def info = "";
+  if(pkgs) {
+    def packagesArr = pkgs.split(',')
+    for (pkgName in packagesArr) {
+      info += " --filter=${pkgName}"
+    }
+  }
+  // 如: --filter=pkg1 --filter=pkg2 -- filter=pkg3
+  return info
+}

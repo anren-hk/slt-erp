@@ -1,0 +1,27 @@
+{
+  trailingComma: 'all',
+  tabWidth: 2,
+  printWidth: 80,
+  useTabs: false,
+  semi: true,
+  singleQuote: true,
+  quoteProps: 'as-needed',
+  bracketSpacing: true,
+  arrowParens: 'always',
+  jsxBracketSameLine: false,
+  endOfLine: 'auto',
+  // 对非标准属性进行排序
+  tailwindAttributes: ['wrapperClassName', 'wrapClassName', 'rootClassName'],
+  // 对函数调用中的类进行排序
+  tailwindFunctions: ['classNames', 'classnames', 'twMerge', 'clsx'],
+  overrides: [
+    {
+      files: '.prettierrc',
+      options: {
+        parser: 'json',
+      },
+    },
+  ],
+  // `prettier-plugin-tailwindcss`插件一定要放在最后
+  plugins: ['prettier-plugin-tailwindcss'],
+}

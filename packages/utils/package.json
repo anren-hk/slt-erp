@@ -1,0 +1,13 @@
+{
+  "name": "@slt/utils",
+  "version": "1.0.0",
+  "description": "通用工具包",
+  "main": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "pinyin-pro": "3.26.0"
+  }
+}

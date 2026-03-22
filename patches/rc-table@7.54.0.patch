@@ -1,0 +1,137 @@
+diff --git a/es/FixedHolder/index.js b/es/FixedHolder/index.js
+index f1d310cb4b000d192e8721c4609b4d9ba291604c..7515349160cc0ed35270d516fdf4b6ee0932c6dd 100644
+--- a/es/FixedHolder/index.js
++++ b/es/FixedHolder/index.js
+@@ -84,6 +84,32 @@ var FixedHolder = /*#__PURE__*/React.forwardRef(function (props, ref) {
+     };
+   }, []);
+ 
++  // patch tab键导致表格横向滚动
++  React.useLayoutEffect(function () {
++    if(!scrollRef.current) {
++      return;
++    }
++
++    var lastScrollLeft = 0;
++
++    var handleScroll = function handleScroll(e) {
++      var scrollLeft = e.target.scrollLeft;
++
++      if(scrollLeft !== lastScrollLeft) {
++        onScroll({
++          currentTarget: e.target,
++          scrollLeft: scrollLeft
++        });
++      }
++    };
++
++    scrollRef.current.addEventListener('scroll', handleScroll);
++
++    return function() {
++      scrollRef.current.removeEventListener('scroll', handleScroll);
++    }
++  }, []);
++
+   // Add scrollbar column
+   var lastColumn = flattenColumns[flattenColumns.length - 1];
+   var ScrollBarColumn = {
+@@ -141,8 +167,8 @@ var FixedHolder = /*#__PURE__*/React.forwardRef(function (props, ref) {
+       // https://github.com/ant-design/ant-design/issues/54894
+       width: scrollX
+     }
+-  }, isColGroupEmpty ? colGroup : /*#__PURE__*/React.createElement(ColGroup, {
+-    colWidths: [].concat(_toConsumableArray(mergedColumnWidth), [combinationScrollBarSize]),
++  },  /*#__PURE__*/React.createElement(ColGroup, {
++    colWidths: mergedColumnWidth ? [].concat(_toConsumableArray(mergedColumnWidth), [combinationScrollBarSize]) : [],
+     columCount: columCount + 1,
+     columns: flattenColumnsWithScrollbar
+   }), children(_objectSpread(_objectSpread({}, restProps), {}, {
+diff --git a/es/Table.js b/es/Table.js
+index f36d775ed385c484a4670134512720893967a0d4..e2ba696358e8713005026859a6bfe704195639db 100644
+--- a/es/Table.js
++++ b/es/Table.js
+@@ -151,6 +151,11 @@ function Table(tableProps, ref) {
+     mergedChildrenColumnName = _useExpand2[4],
+     onTriggerExpand = _useExpand2[5];
+ 
++  var _React$useState9 = React.useState(0),
++    _React$useState10 = _slicedToArray(_React$useState9, 2),
++    scrollbarSize = _React$useState10[0],
++    setScrollbarSize = _React$useState10[1];
++
+   // ====================== Column ======================
+   var scrollX = scroll === null || scroll === void 0 ? void 0 : scroll.x;
+   var _React$useState = React.useState(0),
+@@ -168,7 +173,8 @@ function Table(tableProps, ref) {
+       expandIconColumnIndex: expandableConfig.expandIconColumnIndex,
+       direction: direction,
+       scrollWidth: useInternalHooks && tailor && typeof scrollX === 'number' ? scrollX : null,
+-      clientWidth: componentWidth
++      // 虚拟表格减去滚动条的宽度
++      clientWidth: componentWidth - (tailor && scrollbarSize ? scrollbarSize : 0)
+     }), useInternalHooks ? transformColumns : null),
+     _useColumns2 = _slicedToArray(_useColumns, 4),
+     columns = _useColumns2[0],
+@@ -401,10 +407,6 @@ function Table(tableProps, ref) {
+   }, []);
+ 
+   // ===================== Effects ======================
+-  var _React$useState9 = React.useState(0),
+-    _React$useState10 = _slicedToArray(_React$useState9, 2),
+-    scrollbarSize = _React$useState10[0],
+-    setScrollbarSize = _React$useState10[1];
+   var _React$useState11 = React.useState(true),
+     _React$useState12 = _slicedToArray(_React$useState11, 2),
+     supportSticky = _React$useState12[0],
+@@ -421,6 +423,13 @@ function Table(tableProps, ref) {
+     setSupportSticky(isStyleSupport('position', 'sticky'));
+   }, []);
+ 
++  useLayoutEffect(function () {
++    if (props.virtual) {
++      // 虚拟列表也使用滚动条，需要使用 scrollbar 的宽度
++      setScrollbarSize(getTargetScrollBarSize(fullTableRef.current).width);
++    }
++  }, [props.virtual]);
++
+   // ================== INTERNAL HOOKS ==================
+   React.useEffect(function () {
+     if (useInternalHooks && internalRefs) {
+@@ -516,7 +525,7 @@ function Table(tableProps, ref) {
+       });
+       headerProps.colWidths = flattenColumns.map(function (_ref6, index) {
+         var width = _ref6.width;
+-        var colWidth = index === flattenColumns.length - 1 ? width - scrollbarSize : width;
++        var colWidth = index === flattenColumns.length - 1 && !tailor && width - scrollbarSize > 0 ? width - scrollbarSize : width;
+         if (typeof colWidth === 'number' && !Number.isNaN(colWidth)) {
+           return colWidth;
+         }
+diff --git a/es/VirtualTable/BodyGrid.js b/es/VirtualTable/BodyGrid.js
+index 42dcde88a6718008dd3f02ca61899b8fca6d3116..b6841db1ae1e30bc12b4411a47006332247b2148 100644
+--- a/es/VirtualTable/BodyGrid.js
++++ b/es/VirtualTable/BodyGrid.js
+@@ -10,7 +10,7 @@ import { GridContext, StaticContext } from "./context";
+ var Grid = /*#__PURE__*/React.forwardRef(function (props, ref) {
+   var data = props.data,
+     onScroll = props.onScroll;
+-  var _useContext = useContext(TableContext, ['flattenColumns', 'onColumnResize', 'getRowKey', 'prefixCls', 'expandedKeys', 'childrenColumnName', 'scrollX', 'direction']),
++  var _useContext = useContext(TableContext, ['flattenColumns', 'onColumnResize', 'getRowKey', 'prefixCls', 'expandedKeys', 'childrenColumnName', 'scrollX', 'direction', 'scrollbarSize']),
+     flattenColumns = _useContext.flattenColumns,
+     onColumnResize = _useContext.onColumnResize,
+     getRowKey = _useContext.getRowKey,
+@@ -18,6 +18,7 @@ var Grid = /*#__PURE__*/React.forwardRef(function (props, ref) {
+     prefixCls = _useContext.prefixCls,
+     childrenColumnName = _useContext.childrenColumnName,
+     scrollX = _useContext.scrollX,
++    scrollbarSize = _useContext.scrollbarSize,
+     direction = _useContext.direction;
+   var _useContext2 = useContext(StaticContext),
+     sticky = _useContext2.sticky,
+@@ -246,6 +247,7 @@ var Grid = /*#__PURE__*/React.forwardRef(function (props, ref) {
+     component: wrapperComponent,
+     scrollWidth: scrollX,
+     direction: direction,
++    scrollbarSize: scrollbarSize,
+     onVirtualScroll: function onVirtualScroll(_ref4) {
+       var _listRef$current7;
+       var x = _ref4.x;

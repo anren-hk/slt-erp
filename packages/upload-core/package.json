@@ -1,0 +1,32 @@
+{
+  "name": "@slt/upload-core",
+  "version": "1.0.32",
+  "description": "Yunti 通用上传 SDK 核心逻辑",
+  "main": "./index.ts",
+  "publishConfig": {
+    "registry": "https://npm.bookln.cn"
+  },
+  "exports": {
+    ".": "./index.ts",
+    "./package.json": "./package.json"
+  },
+  "peerDependencies": {
+    "react": "*",
+    "react-dom": "*",
+    "redux": "*",
+    "redux-act": "*"
+  },
+  "dependencies": {
+    "ali-oss": "6.21.0",
+    "crypto-js": "4.2.0"
+  },
+  "devDependencies": {
+    "@types/ali-oss": "6.16.11",
+    "@types/crypto-js": "4.2.0",
+    "@types/react": "*",
+    "@types/uuid": "8.3.2",
+    "redux": "4.2.1",
+    "redux-act": "1.8.0"
+  },
+  "gitHead": "4aee059a87a5dcb583765e0fb5595201eb4a9a2e"
+}

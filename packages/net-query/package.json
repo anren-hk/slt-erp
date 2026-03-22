@@ -1,0 +1,15 @@
+{
+  "name": "@slt/net-query",
+  "version": "1.0.0",
+  "description": "基于 TanStack Query 二次封装，符合通用接口请求规范",
+  "main": "./src/index.ts",
+  "author": "anye",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "@tanstack/react-query": "5.52.2"
+  }
+}

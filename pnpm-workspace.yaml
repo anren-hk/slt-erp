@@ -1,0 +1,8 @@
+packages:
+  - packages/**
+  - apps/**
+  - features/**
+
+patchedDependencies:
+  rc-virtual-list@3.19.1: patches/rc-virtual-list@3.19.1.patch
+  rc-table@7.54.0: patches/rc-table@7.54.0.patch

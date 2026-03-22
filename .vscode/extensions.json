@@ -1,0 +1,19 @@
+{
+  "recommendations": [
+    "streetsidesoftware.code-spell-checker",
+    "editorconfig.editorconfig",
+    "dsznajder.es7-react-js-snippets",
+    "dbaeumer.vscode-eslint",
+    "eamodio.gitlens",
+    "esbenp.prettier-vscode",
+    "stylelint.vscode-stylelint",
+    "mrmlnc.vscode-less",
+    "gruntfuggly.todo-tree",
+    "clinyong.vscode-css-modules",
+    "eayer.ftemplate",
+    "yoavbls.pretty-ts-errors",
+    "styled-components.vscode-styled-components",
+    "shezhangzhang.antd-design-token",
+    "bradlc.vscode-tailwindcss"
+  ]
+}

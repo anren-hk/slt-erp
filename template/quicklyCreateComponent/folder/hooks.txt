@@ -1,0 +1,5 @@
+import { %UpperCaseModule%Props } from './types';
+
+export const use%UpperCaseModule% = (props: %UpperCaseModule%Props) => {
+  return {};
+};

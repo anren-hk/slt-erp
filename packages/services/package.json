@@ -1,0 +1,10 @@
+{
+  "name": "@slt/services",
+  "version": "1.0.0",
+  "description": "api 接口和 dto 数据类型",
+  "main": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  }
+}

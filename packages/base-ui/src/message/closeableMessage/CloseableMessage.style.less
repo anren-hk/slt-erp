@@ -1,0 +1,21 @@
+// message样式-此部分无法用Design Token实现
+.closeable_message {
+  .ant-message-notice-content {
+    position: relative;
+    overflow: hidden;
+    padding: 8px 38px 8px 16px !important;
+    max-width: 520px; // message限制最大宽度
+
+    .ant-message-custom-content {
+      display: flex;
+      align-items: flex-start;
+
+      .anticon {
+        margin-top: 3px;
+      }
+    }
+  }
+}
+.ant-message {
+  z-index: 9999;
+}

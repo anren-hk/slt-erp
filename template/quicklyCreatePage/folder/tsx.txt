@@ -1,0 +1,11 @@
+import { use%UpperCaseModule% } from './use%UpperCaseModule%';
+import {  } from './types';
+
+
+const %UpperCaseModule% = () => {
+  const {} = use%UpperCaseModule%();
+
+  return <div>%UpperCaseModule%</div>;
+};
+
+export default %UpperCaseModule%

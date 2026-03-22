@@ -1,0 +1,141 @@
+diff --git a/es/List.js b/es/List.js
+index 2926056a10b1c9e87f47c290417dd1d4c1eb2076..db96ae138af750139b5cc4823c263aaea63198d4 100644
+--- a/es/List.js
++++ b/es/List.js
+@@ -52,6 +52,7 @@ export function RawList(props, ref) {
+     innerProps = props.innerProps,
+     extraRender = props.extraRender,
+     styles = props.styles,
++    scrollbarSize=props.scrollbarSize,
+     _props$showScrollBar = props.showScrollBar,
+     showScrollBar = _props$showScrollBar === void 0 ? 'optional' : _props$showScrollBar,
+     restProps = _objectWithoutProperties(props, _excluded);
+@@ -225,6 +226,14 @@ export function RawList(props, ref) {
+         if (startIndexKey === recordKey) {
+           var realStartHeight = heights.get(recordKey);
+           var diffHeight = realStartHeight - itemHeight;
++
++          if(start === 0 && scrollbarSize) {
++            /**
++            * 虚拟表格中，刷新列表时，在开头新增一行时不处理
++            */
++            return;
++          }
++
+           syncScrollTop(function (ori) {
+             return ori + diffHeight;
+           });
+@@ -456,6 +465,36 @@ export function RawList(props, ref) {
+     }
+   }, [start, end, mergedData]);
+ 
++  useLayoutEffect(function () {
++    var innerDom = componentRef.current?.querySelector('div')
++
++    if(!innerDom) {
++      return;
++    }
++
++    var handleScroll = function handleScroll(e) {
++      var scrollLeft = e.target.scrollLeft;
++
++      if(!scrollLeft) {
++        // scrollLeft 为 0 时，不处理。因为按理来说应该一直是 0，不是 0 再进行修正
++        return;
++      }
++
++      flushSync(function () {
++        setOffsetLeft(scrollLeft);
++      });
++      triggerScroll();
++
++      innerDom.scrollLeft = 0;
++    };
++
++    innerDom.addEventListener('scroll', handleScroll);
++
++    return function() {
++      innerDom.removeEventListener('scroll', handleScroll);
++    }
++  }, []);
++
+   // ================================ Extra =================================
+   var getSize = useGetSize(mergedData, getKey, heights, itemHeight);
+   var extraContent = extraRender === null || extraRender === void 0 ? void 0 : extraRender({
+@@ -493,7 +532,12 @@ export function RawList(props, ref) {
+       position: 'relative'
+     }),
+     className: mergedClassName
+-  }, containerProps, restProps), /*#__PURE__*/React.createElement(ResizeObserver, {
++  }, containerProps, restProps),
++  /*#__PURE__*/React.createElement("div", {
++    style: _extends({}, componentStyle),
++    className: "".concat(prefixCls, "-scroll-container")
++  },
++  /*#__PURE__*/React.createElement(ResizeObserver, {
+     onResize: onHolderResize
+   }, /*#__PURE__*/React.createElement(Component, {
+     className: "".concat(prefixCls, "-holder"),
+@@ -512,7 +556,7 @@ export function RawList(props, ref) {
+     innerProps: innerProps,
+     rtl: isRTL,
+     extra: extraContent
+-  }, listChildren))), inVirtual && scrollHeight > height && /*#__PURE__*/React.createElement(ScrollBar, {
++  }, listChildren))), /*#__PURE__*/React.createElement("div", {className: "".concat(prefixCls, "-extra-height")})), inVirtual && scrollHeight > height && /*#__PURE__*/React.createElement(ScrollBar, {
+     ref: verticalScrollBarRef,
+     prefixCls: prefixCls,
+     scrollOffset: offsetTop,
+@@ -537,6 +581,7 @@ export function RawList(props, ref) {
+     onStopMove: onScrollbarStopMove,
+     spinSize: horizontalScrollBarSpinSize,
+     containerSize: size.width,
++    scrollbarSize:scrollbarSize,
+     horizontal: true,
+     style: styles === null || styles === void 0 ? void 0 : styles.horizontalScrollBar,
+     thumbStyle: styles === null || styles === void 0 ? void 0 : styles.horizontalScrollBarThumb,
+diff --git a/es/ScrollBar.js b/es/ScrollBar.js
+index 5cc0e5faf2266030bf11258aff19c7d50e6d808e..8b5ed328d42971efc9b8c8adbf6b0948350bc81b 100644
+--- a/es/ScrollBar.js
++++ b/es/ScrollBar.js
+@@ -18,6 +18,7 @@ var ScrollBar = /*#__PURE__*/React.forwardRef(function (props, ref) {
+     containerSize = props.containerSize,
+     style = props.style,
+     propsThumbStyle = props.thumbStyle,
++    scrollbarSize = props.scrollbarSize,
+     showScrollBar = props.showScrollBar;
+   var _React$useState = React.useState(false),
+     _React$useState2 = _slicedToArray(_React$useState, 2),
+@@ -207,7 +208,7 @@ var ScrollBar = /*#__PURE__*/React.forwardRef(function (props, ref) {
+     Object.assign(containerStyle, {
+       height: 8,
+       left: 0,
+-      right: 0,
++      right: typeof scrollbarSize === 'number' ? scrollbarSize : 0,
+       bottom: 0
+     });
+     Object.assign(thumbStyle, _defineProperty({
+diff --git a/es/hooks/useChildren.js b/es/hooks/useChildren.js
+index 1d405e44e16e2673d7de0f0c18fd38465cc61500..a1290325ca19e61ef6c5b376350b280fa68d85c7 100644
+--- a/es/hooks/useChildren.js
++++ b/es/hooks/useChildren.js
+@@ -2,12 +2,17 @@ import * as React from 'react';
+ import { Item } from "../Item";
+ export default function useChildren(list, startIndex, endIndex, scrollWidth, offsetX, setNodeRef, renderFunc, _ref) {
+   var getKey = _ref.getKey;
++
++  var style = React.useMemo(function () {
++    return {
++      width: scrollWidth
++    };
++  }, [scrollWidth]);
++
+   return list.slice(startIndex, endIndex + 1).map(function (item, index) {
+     var eleIndex = startIndex + index;
+     var node = renderFunc(item, eleIndex, {
+-      style: {
+-        width: scrollWidth
+-      },
++      style: style,
+       offsetX: offsetX
+     });
+     var key = getKey(item);

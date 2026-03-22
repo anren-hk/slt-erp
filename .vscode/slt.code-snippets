@@ -1,0 +1,28 @@
+{
+  // Place your slt_web 工作区 snippets here. Each snippet is defined under a snippet name and has a scope, prefix, body and
+  // description. Add comma separated ids of the languages where the snippet is applicable in the scope field. If scope
+  // is left empty or omitted, the snippet gets applied to all languages. The prefix is what is
+  // used to trigger the snippet and the body will be expanded and inserted. Possible variables are:
+  // $1, $2 for tab stops, $0 for the final cursor position, and ${1:label}, ${2:another} for placeholders.
+  // Placeholders with the same ids are connected.
+  // Example:
+  "useStyles模版代码": {
+    "scope": "typescript",
+    "prefix": "styles",
+    "body": [
+      "import { createStyles } from 'antd-style';",
+      "",
+      "export const useStyles = createStyles(({ token, css }) => ({",
+      "  $0",
+      "}));",
+      ""
+    ],
+    "description": "useStyles模板代码"
+  },
+  "时间戳": {
+    "scope": "javascript,typescript,javascriptreact,typescriptreact",
+    "prefix": "timestamp",
+    "body": ["'${CURRENT_SECONDS_UNIX}'"],
+    "description": "快速生成当前时间戳，如：'1625559012'"
+  }
+}

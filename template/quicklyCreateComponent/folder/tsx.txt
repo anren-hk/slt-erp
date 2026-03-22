@@ -1,0 +1,12 @@
+import { use%UpperCaseModule% } from './use%UpperCaseModule%';
+import { %UpperCaseModule%Props } from './types';
+
+type Props = %UpperCaseModule%Props;
+
+const %UpperCaseModule% = (props: Props) => {
+  const {} = use%UpperCaseModule%(props);
+
+  return <div>%UpperCaseModule%</div>;
+};
+
+export default %UpperCaseModule%

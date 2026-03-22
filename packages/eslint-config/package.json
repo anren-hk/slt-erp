@@ -1,0 +1,32 @@
+{
+  "name": "@slt/eslint-config",
+  "version": "0.0.59",
+  "main": "index.js",
+  "license": "MIT",
+  "private": false,
+  "type": "module",
+  "devDependencies": {
+    "@eslint/js": "9.30.1",
+    "@stylistic/eslint-plugin": "5.1.0",
+    "@typescript-eslint/eslint-plugin": "8.35.1",
+    "@typescript-eslint/parser": "8.35.1",
+    "eslint": "9.30.1",
+    "eslint-config-prettier": "10.1.5",
+    "eslint-import-resolver-typescript": "4.4.4",
+    "eslint-plugin-import": "2.32.0",
+    "eslint-plugin-no-inline-styles": "1.0.5",
+    "eslint-plugin-prettier": "5.5.1",
+    "eslint-plugin-react": "7.37.5",
+    "eslint-plugin-react-hooks": "5.2.0",
+    "eslint-plugin-sonarjs": "3.0.4",
+    "prettier": "3.6.2",
+    "typescript-eslint": "8.35.1"
+  },
+  "peerDependencies": {
+    "typescript": "*"
+  },
+  "publishConfig": {
+    "registry": "https://npm.bookln.cn"
+  },
+  "gitHead": "4aee059a87a5dcb583765e0fb5595201eb4a9a2e"
+}
